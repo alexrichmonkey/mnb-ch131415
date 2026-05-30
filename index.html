@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapters 13-15 Newborn Nursing Quiz</title>
+  <style>
+    :root {
+      --ink: #15231f;
+      --muted: #5a6d68;
+      --paper: #fbfaf4;
+      --panel: #ffffff;
+      --line: #dce5dc;
+      --sage: #6d8b74;
+      --sage-dark: #365b48;
+      --coral: #c45b4f;
+      --gold: #d6a247;
+      --blue: #497c94;
+      --good: #287653;
+      --bad: #aa3d35;
+      --shadow: 0 22px 55px rgba(24, 44, 38, .13);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(214, 162, 71, .18), transparent 30%),
+        linear-gradient(135deg, #f6f1e4 0%, #eef5ee 45%, #eef4f6 100%);
+    }
+
+    button, input { font: inherit; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: 16px clamp(14px, 3vw, 36px);
+      background: rgba(251, 250, 244, .92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(54, 91, 72, .16);
+    }
+
+    .topline {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: end;
+      max-width: 1120px;
+      margin: 0 auto 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 3vw, 2.15rem);
+      letter-spacing: 0;
+      line-height: 1.05;
+    }
+
+    .scoreline {
+      color: var(--muted);
+      font-size: .98rem;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .progress-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      height: 14px;
+      border: 1px solid rgba(54, 91, 72, .2);
+      background: #e9efe8;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--sage-dark), var(--gold), var(--coral));
+      transition: width .35s ease;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 28px));
+      margin: 28px auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .quiz-panel, .side-panel {
+      background: rgba(255, 255, 255, .86);
+      border: 1px solid rgba(54, 91, 72, .18);
+      box-shadow: var(--shadow);
+    }
+
+    .quiz-panel { padding: clamp(18px, 4vw, 36px); }
+    .side-panel { padding: 20px; }
+
+    .eyebrow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 6px 10px;
+      border: 1px solid rgba(54, 91, 72, .2);
+      background: #f5f7ef;
+      color: var(--sage-dark);
+      font-size: .9rem;
+      font-weight: 700;
+    }
+
+    .pill[data-type="sata"] { color: var(--blue); background: #eef6f8; }
+    .pill[data-type="priority"] { color: #8a5730; background: #fbf2e2; }
+
+    .question {
+      font-size: clamp(1.2rem, 2.2vw, 1.75rem);
+      line-height: 1.28;
+      margin: 0 0 22px;
+    }
+
+    .hint {
+      margin: -8px 0 20px;
+      color: var(--muted);
+      font-size: .96rem;
+    }
+
+    .answers {
+      display: grid;
+      gap: 11px;
+    }
+
+    .answer {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 15px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+    }
+
+    .answer:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(54, 91, 72, .5);
+      background: #fbfcf8;
+    }
+
+    .answer:disabled { cursor: default; }
+
+    .marker {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border: 1px solid rgba(54, 91, 72, .26);
+      color: var(--sage-dark);
+      font-weight: 700;
+      background: #f4f7f1;
+    }
+
+    .answer.selected {
+      border-color: var(--blue);
+      background: #eef7fa;
+    }
+
+    .answer.correct {
+      border-color: rgba(40, 118, 83, .72);
+      background: #edf8f1;
+    }
+
+    .answer.incorrect {
+      border-color: rgba(170, 61, 53, .72);
+      background: #fff0ee;
+    }
+
+    .feedback {
+      margin-top: 20px;
+      padding: 18px;
+      border-left: 5px solid var(--sage);
+      background: #f7faf3;
+      line-height: 1.55;
+    }
+
+    .feedback.wrong { border-color: var(--bad); background: #fff4f2; }
+    .feedback.correct-note { border-color: var(--good); }
+
+    .feedback h2 {
+      font-size: 1.15rem;
+      margin: 0 0 8px;
+    }
+
+    .feedback p { margin: 8px 0 0; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .primary, .secondary, .reset {
+      border: 0;
+      min-height: 44px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: var(--sage-dark);
+      color: #fff;
+    }
+
+    .secondary {
+      background: #eaf0e7;
+      color: var(--sage-dark);
+      border: 1px solid rgba(54, 91, 72, .2);
+    }
+
+    .reset {
+      width: 100%;
+      margin-top: 16px;
+      background: #fff1ed;
+      color: var(--bad);
+      border: 1px solid rgba(170, 61, 53, .25);
+    }
+
+    .chapter-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .chapter-meter {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    .mini {
+      height: 8px;
+      background: #e9efe8;
+      border: 1px solid rgba(54, 91, 72, .16);
+      overflow: hidden;
+    }
+
+    .mini span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--sage);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .stat {
+      padding: 12px;
+      background: #f6f8f1;
+      border: 1px solid rgba(54, 91, 72, .14);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    .finish {
+      text-align: center;
+      padding: 32px 10px;
+    }
+
+    .finish h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.6rem, 4vw, 2.6rem);
+    }
+
+    @media (max-width: 860px) {
+      main { grid-template-columns: 1fr; }
+      .side-panel { order: -1; }
+      .topline { grid-template-columns: 1fr; align-items: start; }
+      .scoreline { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topline">
+      <h1>Chapters 13-15 Newborn Nursing Quiz</h1>
+      <div class="scoreline" id="scoreline">Question 1 of 300 | Score 0/0</div>
+    </div>
+    <div class="progress-shell" aria-label="Overall progress">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="quiz-panel" id="quizPanel" aria-live="polite"></section>
+    <aside class="side-panel">
+      <strong>Chapter Progress</strong>
+      <div class="chapter-list" id="chapterList"></div>
+      <div class="stat-grid">
+        <div class="stat"><strong id="correctStat">0</strong><span>Correct</span></div>
+        <div class="stat"><strong id="missedStat">0</strong><span>Missed</span></div>
+        <div class="stat"><strong id="remainingStat">300</strong><span>Remaining</span></div>
+        <div class="stat"><strong id="percentStat">0%</strong><span>Score</span></div>
+      </div>
+      <button class="reset" id="resetButton" type="button">Reset Test</button>
+    </aside>
+  </main>
+
+  <script>
+    const chapters = {
+      13: {
+        title: "Chapter 13: Nursing Care During Newborn Transition",
+        concepts: [
+          c("Respiratory adaptation after cesarean birth", "C-section newborns may retain more lung fluid because they miss the vaginal squeeze, making early respiratory adaptation harder.", ["oxygen drop and rising CO2 trigger the first breath", "surfactant lowers the work needed to keep alveoli open"], ["newborns born by cesarean automatically need intubation", "acrocyanosis alone means severe respiratory failure"], "Position the newborn, assess respirations, and report persistent signs of distress instead of assuming delayed fluid clearance is harmless."),
+          c("Respiratory distress signs", "Tachypnea, nasal flaring, grunting, retractions, unequal chest and abdomen movement, and central cyanosis suggest respiratory distress.", ["grunting is a compensatory sign, not normal fussiness", "central cyanosis is more concerning than acrocyanosis"], ["milia on the face", "Epstein pearls on the hard palate"], "Airway and breathing findings take priority because newborn transition depends on effective oxygen exchange."),
+          c("Surfactant and fatigue", "Low surfactant increases the work of breathing and can quickly fatigue the newborn.", ["surfactant supports alveolar function", "fatigue may follow increased respiratory effort"], ["surfactant causes jaundice", "surfactant closes the foramen ovale"], "A tiring newborn with respiratory effort is unstable and needs prompt respiratory support."),
+          c("Cardiovascular transition", "After birth, closure of the foramen ovale, ductus arteriosus, and ductus venosus routes blood through the lungs, liver, and heart.", ["pulmonary circulation increases after birth", "fetal shunts bypassed lungs and liver before birth"], ["the placenta continues oxygen exchange after birth", "the newborn's liver filtered maternal blood before birth"], "Circulation changes are expected, but poor perfusion or cyanosis should be addressed immediately."),
+          c("Thermoregulation and cold stress", "Newborns lose heat easily because of large surface area; cold stress can cause hypoglycemia, respiratory distress, acidosis, and death.", ["brown fat depletes quickly under cold stress", "flexion helps conserve body heat"], ["cold stress improves glucose stability", "heat loss is mainly a maternal comfort issue"], "Warmth is not cosmetic care; preventing cold stress protects breathing and glucose stability."),
+          c("Modes of heat loss", "Conduction, convection, evaporation, and radiation are the main mechanisms of newborn heat loss.", ["wet skin increases evaporative loss", "drafts increase convective loss"], ["milia causes conductive heat loss", "jaundice causes radiation heat loss"], "Drying, warming surfaces, and preventing drafts directly target these heat-loss mechanisms."),
+          c("Neonatal hypoglycemia", "A glucose level of 50 mg/dL or lower is neonatal hypoglycemia; early signs include jitteriness, poor feeding, listlessness, irritability, low temperature, weak or high-pitched cry, and hypotonia.", ["cold stress and respiratory distress increase risk", "late signs include apnea, seizures, and coma"], ["acrocyanosis is the classic late sign", "a vigorous feeding infant is usually showing hypoglycemia"], "Check glucose and escalate if feeding is poor or symptoms are present, because neurologic injury can follow untreated hypoglycemia."),
+          c("Physiologic jaundice", "Physiologic jaundice begins after the first 24 hours, peaks around days 3 to 5, and does not rise rapidly.", ["it reflects immature bilirubin handling", "jaundice should still be observed and recorded"], ["it appears in the first hour of life", "it is usually caused by ABO or Rh incompatibility"], "Timing matters: early jaundice is pathologic until proven otherwise."),
+          c("Pathologic jaundice", "Jaundice in the first 24 hours is pathologic and is often related to ABO or Rh incompatibility.", ["high bilirubin can lead to kernicterus", "prompt treatment is needed"], ["it is expected physiologic jaundice", "it is best ignored until day 5"], "First-day jaundice is a report-now finding because bilirubin can become neurotoxic."),
+          c("Vitamin K", "Newborns lack gastrointestinal flora and have immature clotting factor production, so vitamin K is given intramuscularly to prevent hemorrhage.", ["liver immaturity contributes to bleeding risk", "the dose is routine newborn prophylaxis"], ["vitamin K prevents ophthalmia neonatorum", "vitamin K treats hypoglycemia"], "Bleeding prevention is time sensitive during early newborn care."),
+          c("Behavioral states", "Quiet alert is the best state for interaction because the newborn is awake, attentive, and has little body movement.", ["deep sleep is hard to awaken", "active alert includes more body movement and response to stimuli"], ["crying is ideal for teaching parents latch", "drowsy state means the newborn is unstable"], "Teaching and bonding work best when the newborn is quiet alert."),
+          c("Apgar scoring", "Apgar is scored at 1 and 5 minutes using heart rate, respiratory effort, muscle tone, reflex irritability, and color, each scored 0 to 2.", ["a maximum score is 10", "a 5-minute score below 7 requires repeated scoring every 5 minutes"], ["Apgar predicts long-term intelligence", "weight is one of the five Apgar categories"], "Apgar guides immediate transition support, especially when the 5-minute score stays low."),
+          c("Initial admitting exam", "The admitting exam is completed in a warm, draft-free, well-lit area, moving from general observation and least disturbing assessments toward more specific head-to-toe findings.", ["respiratory and heart rates are taken first while quiet", "maternal history is reviewed"], ["painful procedures are completed before observation", "the exam begins with Moro reflex to wake the newborn"], "Quiet observation first preserves accurate respiratory and cardiac findings."),
+          c("Normal weight pattern", "A newborn may lose 5% to 10% of birth weight in the first few days and should regain it within 7 to 10 days.", ["monthly gain is about 2 lb until 6 months", "weight loss above the expected range needs evaluation"], ["10% loss always indicates neglect", "birth weight should double within the first week"], "Weight trends help separate expected transition from feeding or hydration problems."),
+          c("Normal newborn skin findings", "Vernix, lanugo, milia, acrocyanosis, mottling, harlequin sign, erythema toxicum, and congenital dermal melanocytosis can be benign findings when matched to the presentation.", ["acrocyanosis is blue hands or feet with a pink trunk", "erythema toxicum disappears without treatment"], ["central cyanosis is benign acrocyanosis", "port wine stains fade quickly with pressure"], "The tricky part is distinguishing benign skin variation from central cyanosis or jaundice."),
+          c("Port wine stain", "A port wine stain is a dark reddish-purple birthmark, often on the face, that does not blanch and does not fade over time.", ["it differs from transient mottling", "it should be documented"], ["it disappears without treatment like erythema toxicum", "it is the same as milia"], "Persistent, nonblanching lesions are documented and differentiated from common transient rashes."),
+          c("Caput versus cephalohematoma", "Caput succedaneum is soft tissue scalp swelling from serous fluid; cephalohematoma is blood under the skull periosteum.", ["cephalohematoma is limited by periosteal boundaries", "swelling crossing suture lines raises concern for fracture"], ["caput is blood under periosteum", "cephalohematoma is harmless oral white patches"], "Correct identification matters because blood collections and crossing sutures change the concern level."),
+          c("Fontanels", "Fontanels should be flat; sunken suggests severe dehydration, while bulging suggests increased intracranial pressure or hydrocephalus.", ["anterior is diamond shaped and closes at 12 to 18 months", "posterior is triangular and closes within the first three months"], ["bulging means the newborn is hungry", "sunken fontanels are expected after crying"], "A tense or sunken fontanel is not a routine newborn variation."),
+          c("Eye and nose findings", "Expected findings include clear white sclera, equal reactive pupils, red reflex, uncoordinated eye movements, no tears with crying, and bilaterally patent nostrils without flaring.", ["newborns see best at about 8 to 15 inches", "nasal flaring is abnormal"], ["tears should be profuse during early crying", "red reflex is optional if eyelids are swollen"], "Absent red reflex or nasal flaring calls for follow-up because these are not simply cosmetic findings."),
+          c("Mouth findings", "Moist pink mucosa, intact palate, suck and gag reflexes, cheek fat pads, Epstein pearls, and possible precocious teeth can be assessed in the newborn mouth.", ["white patches on oral mucosa suggest thrush", "fat pads support feeding"], ["Epstein pearls are a fungal infection", "dry mucosa after feeding is expected and reassuring"], "Feeding safety depends on palate integrity and coordinated oral reflexes."),
+          c("Ear and hearing screening", "Flexible pinna with quick recoil and ear position are assessed; hearing screening includes otoacoustic emissions and auditory brainstem response.", ["auditory brainstem response uses electrodes", "otoacoustic emissions measure inner-ear sound waves"], ["footprints are a diagnostic hearing test", "strabismus screens newborn hearing"], "Early hearing screening allows follow-up before developmental delays appear."),
+          c("Umbilical cord and abdomen", "The abdomen should be soft without masses, bowel sounds audible within 2 hours, and the cord should have three vessels with no redness, drainage, or swelling.", ["diaphragmatic respirations are expected", "the clamp should be securely fastened"], ["bowel sounds are expected only after 48 hours", "cord redness is expected drying"], "Cord redness or absent bowel sounds should not be treated as routine transition."),
+          c("Female genitourinary findings", "Swollen genitalia, smegma, hymenal tag, and pseudomenstruation can occur; ambiguous genitalia or imperforate hymen should be reported immediately.", ["pseudomenstruation follows maternal hormone withdrawal", "smegma should wear away without scrubbing"], ["all blood-tinged mucus means trauma", "ambiguous genitalia can wait until discharge teaching"], "Report structural or ambiguous findings promptly while avoiding over-treatment of normal hormone effects."),
+          c("Male genitourinary findings", "Epispadias is a dorsal meatus, hypospadias is a ventral meatus, phimosis can be normal, cryptorchidism is undescended testes, and hydrocele is fluid in the scrotal sac.", ["hypospadias affects circumcision decisions", "urine stream should be observed"], ["hydrocele is an emergency airway problem", "phimosis means the foreskin should be forcibly retracted"], "Meatal abnormalities matter because procedures and urine flow assessment can be affected."),
+          c("Extremity assessment", "A strong brachial pulse with a weak femoral pulse should be reported.", ["Ortolani and Barlow screen for hip dislocation", "uneven gluteal folds can suggest hip dysplasia"], ["syndactyly causes respiratory distress", "flat feet are an emergency finding"], "Perfusion differences can signal cardiovascular compromise and deserve priority attention."),
+          c("Back, anus, and meconium", "The spine should be straight with no masses, openings, dimples, or hair tufts; meconium should pass within 24 to 48 hours.", ["positive spine findings may suggest spina bifida", "delayed meconium may signal cystic fibrosis"], ["meconium is expected after one week", "tufts of hair confirm normal newborn skin"], "Spinal defects and delayed meconium can indicate serious underlying conditions."),
+          c("Neurologic red flags", "Hypotonia, hypertonia, distinct tremors, jitteriness, seizure activity, and high-pitched shrill cry suggest neurologic dysfunction.", ["normal posture is flexed", "normal cry is vigorous and medium pitched"], ["high-pitched cry is a feeding cue", "seizure activity can wait until the next routine exam"], "Neurologic changes are priority findings because they can signal metabolic or intracranial problems."),
+          c("Reflexes", "Rooting turns the head toward a stroked cheek, sucking should be strong, Moro is symmetric extension when startled, and Babinski is fanning of toes with lateral sole stimulation.", ["Moro disappears around 6 months", "rooting helps initiate breastfeeding"], ["Moro should be asymmetric", "Babinski is abnormal in every newborn"], "Asymmetry or absent expected reflexes may indicate neurologic or birth injury concerns."),
+          c("Behavioral cues", "Parents should watch and respond to newborn cues such as hunger, wet diaper, or needing to burp; a baby should never be shaken.", ["quiet alert is useful for interaction", "crying can reflect basic unmet needs"], ["shaking is acceptable for hard-to-wake newborns", "all crying means colic"], "Teaching cue-based soothing protects attachment and safety.")
+        ]
+      },
+      14: {
+        title: "Chapter 14: Nursing Care of the Normal Newborn",
+        concepts: [
+          c("First 6 to 12 hours", "The first 6 to 12 hours are a critical transition period requiring close observation of cardiac and respiratory function, temperature, feeding tolerance, elimination, and signs of sepsis or jaundice.", ["temperature is monitored every 30 minutes for the first 2 hours until stable", "medications include eye prophylaxis and vitamin K"], ["routine care replaces assessment during transition", "bonding is postponed until all newborns are discharged"], "Early subtle changes can become poor outcomes if the nurse delays intervention."),
+          c("Immediate delivery room care", "Immediately after birth the nurse supports airway, warmth, cord clamping, and heart rate assessment.", ["heart rate can be counted by umbilical pulse for 6 seconds and multiplied by 10", "supplies for full resuscitation should be ready before delivery"], ["the first step is a bath", "heart rate assessment waits until the first feeding"], "Airway, breathing, circulation, and temperature are the first stabilizing priorities."),
+          c("Airway suctioning", "Initial airway intervention includes positioning side-lying or head lower than the body and suctioning the mouth before the nose; suction is limited to 5 seconds.", ["abundant secretions may need a suction catheter", "bulb suction belongs in the bassinet"], ["nose is suctioned before mouth", "deep suctioning continues until the newborn cries"], "Mouth first prevents aspiration if nasal suction triggers a gasp."),
+          c("Thermoregulation maintenance", "Both hypothermia and hyperthermia can harm newborns; prolonged chilling can lead to hypoglycemia, respiratory distress, metabolic acidosis, hypotension, and dehydration.", ["skin temperature probes may be used", "delayed bath until stable helps prevent cold stress"], ["overheating is harmless in the first day", "cold exposure improves brown fat reserves"], "Temperature instability has metabolic consequences, so warming measures are clinical care."),
+          c("Hypoglycemia prevention", "Frequent regular feedings help prevent hypoglycemia; glucose below 50 mg/dL should be reported and facility policy followed.", ["bedside heel-stick glucometer checks may be ordered", "gavage or IV glucose may be needed if the newborn cannot eat"], ["water feeds prevent hypoglycemia", "symptomatic low glucose can wait until discharge teaching"], "Early feeding is preventive, but symptomatic or low values need escalation."),
+          c("Heel stick", "Heel sticks are used when blood glucose monitoring is needed, especially in at-risk or symptomatic newborns.", ["warmth and correct site reduce injury", "results guide feeding or glucose intervention"], ["heel sticks diagnose hearing loss", "they replace clinical assessment"], "A glucose number supports, but does not replace, assessment of feeding and neurologic status."),
+          c("Ophthalmia neonatorum prevention", "Ophthalmia neonatorum is severe eye infection from gonorrhea or chlamydia exposure; prophylaxis is given within the first hour after delivery.", ["agents may include erythromycin, tetracycline, or silver nitrate", "the goal is infection prevention"], ["vitamin K prevents eye infection", "eye prophylaxis is delayed until first bath"], "Timing matters because exposure occurs during birth."),
+          c("Cord infection prevention", "Cord care relies on handwashing, aseptic technique, facility-approved antiseptic treatment, and monitoring for redness, edema, or purulent drainage at the base.", ["follow facility policy for products", "do not share items between newborns"], ["cord drainage is normal if yellow-green", "parents should cover the cord tightly with the diaper"], "The cord is a potential portal for infection."),
+          c("Hemorrhage prevention", "Newborns have immature clotting, so vitamin K 0.5 to 1 mg is given within the first hour; the cord clamp must be inspected for bleeding.", ["large Wharton jelly can loosen the clamp", "improper clamps can cause blood loss"], ["vitamin K is given only if bleeding starts", "footprints are used to check hemorrhage risk"], "Bleeding prevention includes both medication and mechanical clamp assessment."),
+          c("Newborn identification", "Bracelet systems should be checked by number and include identifying details; footprints are more for memento purposes.", ["mother's name and hospital number are common identifiers", "date/time of birth and sex may be included"], ["face recognition is the safest identifier", "one bracelet on the crib is enough"], "Misidentification prevention depends on matching bands, not memory."),
+          c("Ongoing monitoring", "Ongoing cardiac and respiratory monitoring includes vital signs per policy, rhythm, murmurs, respiratory distress signs, aspiration risk, and bulb syringe availability.", ["excess secretions increase aspiration risk", "parents should be taught bulb syringe use"], ["murmurs are never reported", "bulb syringe should be kept at the nursing desk"], "Respiratory changes after transition can still emerge and require action."),
+          c("Feeding patterns", "Breastfeeding is usually every 2 to 4 hours; bottle-feeding is usually every 3 to 4 hours. Watch tolerance, latch/suck, alertness, cyanosis, voids, and stools.", ["urination is expected within 6 hours in this chapter", "bowel movement is expected within 24 hours"], ["facial cyanosis during feeding is expected", "difficulty staying awake at feeds proves satiety"], "Feeding assessment is also respiratory and hydration assessment."),
+          c("Infection transmission prevention", "Handwashing is the mainstay; gloves are worn until the first bath and whenever body fluids are involved; maternal fever, prolonged rupture, GBS, and known infections raise concern.", ["hand sanitizer is acceptable when hands are not visibly soiled", "clean reusable equipment according to policy"], ["sharing thermometers between newborns is harmless", "universal precautions stop after delivery"], "Newborn immune defenses are immature, so prevention is active and ongoing."),
+          c("Early sepsis signs", "Early signs of sepsis include poor feeding, hypoglycemia, irritability, lethargy, apnea, and hypothermia.", ["maternal history can reveal infection risk", "umbilical redness and purulent drainage are concerning"], ["a quiet sleepy newborn is always normal", "high temperature is the only sepsis sign"], "Sepsis can look subtle in newborns; poor feeding plus temperature instability is not reassuring."),
+          c("Skin care", "Delay first bath until temperature is stable, use sponge bath under a warmer, avoid tub baths until the cord falls off, remove blood, let vernix wear off, leave cord uncovered, and avoid talcum powder.", ["check axillary temperature after bathing", "warm water is enough for diaper care"], ["oils are required on intact skin", "vernix must be scrubbed away"], "Skin care should protect warmth, infection control, and the cord."),
+          c("Abduction safety", "Parents should ask to see identification before releasing the newborn; security bracelets and parent cooperation support abduction prevention.", ["nurses should watch for suspicious activity", "facility security features may trigger alarms"], ["footprints prevent abduction during rooming-in", "any staff uniform is adequate identification"], "Newborn release requires verified identity, not assumptions."),
+          c("Developmental care", "Infants develop trust when adults meet needs; kangaroo care, swaddling, and nonnutritive sucking provide comfort and support attachment.", ["feeding before the infant is too upset helps", "predictable responses support trust"], ["crying should be ignored to build independence", "kangaroo care interferes with attachment"], "Responding to cues is part of psychosocial care."),
+          c("Pain assessment", "Newborn pain is assessed through crying, sleep changes, facial expression, body movement, heart and respiratory rates, blood pressure, and oxygen saturation.", ["nurses have an ethical duty to prevent and treat pain", "quiet soothing environments can help"], ["newborns cannot feel procedural pain", "pain assessment waits until speech develops"], "Untreated pain can have later effects, so pain prevention is part of routine care."),
+          c("Discharge readiness", "Discharge preparation includes healthy adaptation, caregiver adaptation, bonding, infection prevention, pain prevention, and parental ability to care for the newborn.", ["teaching should answer family questions", "observe for positive bonding"], ["all teaching can be replaced by printed instructions", "only the newborn's weight matters"], "A safe discharge depends on both newborn status and caregiver readiness."),
+          c("Circumcision contraindications", "Circumcision is contraindicated during transition, in preterm or sick newborns, with bleeding disorder history or diagnosis, and with congenital genitourinary disorders such as epispadias or hypospadias.", ["informed consent is necessary", "religious and cultural values should be respected"], ["hypospadias is corrected by routine circumcision", "family history of bleeding disorder is irrelevant"], "Genitourinary anomalies and bleeding risk change procedural safety."),
+          c("Circumcision care", "After circumcision apply ordered petroleum dressing, check every hour for 12 hours for bleeding, use gentle pressure as needed, observe voiding and urine stream, and teach when to call the provider.", ["pain relief orders should be followed", "Gomco, Plastibell, and Mogen are common methods"], ["no voiding is expected for several days", "bleeding is ignored unless the diaper is saturated"], "Bleeding and urine obstruction are the priority complications after circumcision."),
+          c("Hepatitis B immunization", "Hepatitis B vaccination is recommended before hospital discharge regardless of maternal HBsAg status; if the mother is positive, vaccine and HBIG are given within 12 hours.", ["newborns may become carriers without symptoms", "follow-up vaccination schedule is encouraged"], ["HBIG replaces the vaccine", "HBV vaccine is delayed until age 6 months for all infants"], "Exposure risk changes urgency and adds HBIG."),
+          c("Neonatal screening", "Newborn screening identifies disorders such as PKU, congenital hypothyroidism, galactosemia, maple syrup urine disease, homocystinuria, biotinidase deficiency, sickle cell disease, adrenal hypoplasia, and cystic fibrosis.", ["screening supports early preventive therapy", "abnormal results require follow-up"], ["screening is only for infection", "a normal Apgar replaces metabolic screening"], "Early detection can prevent severe outcomes before symptoms are obvious."),
+          c("Hearing screening", "Hearing screening occurs before discharge; auditory brainstem response measures brain response through electrodes, and otoacoustic emissions measure inner-ear sound waves.", ["abnormal screens need more testing", "early diagnosis improves outcomes"], ["hearing screens are optional if the newborn startles", "red reflex confirms hearing"], "A startle is not a substitute for formal hearing screening."),
+          c("Handling and sleep safety", "Support the head, demonstrate safe holds, place newborns on their backs to sleep to reduce SIDS risk, swaddle appropriately, and teach handwashing.", ["football, shoulder, and cradle holds may be taught", "never leave newborn unattended on high surfaces"], ["side sleeping is safest after feeding", "pillows help prevent SIDS"], "Safe positioning and handling prevent common serious injuries."),
+          c("Bulb syringe teaching", "Use the bulb syringe between the gum and cheek and never toward the back of the tongue; do not overuse it and seek emergency care if the baby turns blue or stops breathing longer than 20 seconds.", ["yellow or green nasal drainage suggests illness", "sneezing can be normal"], ["deep suctioning the tongue is preferred", "blue color should be watched for 24 hours before calling"], "Airway compromise is an emergency; technique matters to avoid gagging or injury."),
+          c("Home temperature teaching", "Parents should protect from drafts, dress the newborn using themselves as a guide plus one light blanket, and report axillary temperature below 97.7 F or above 99.5 F.", ["temperature is checked if the newborn seems ill", "both low and high temperatures matter"], ["a cold room prevents fever", "rectal temperatures are the only acceptable home check"], "Temperature instability in a newborn can reflect illness or unsafe environment."),
+          c("Stool and urine teaching", "Report no voiding within a 12-hour period; meconium is dark green-black and tarry, then transitions to lighter stools. Straining alone is not constipation; diarrhea risks dehydration.", ["breastfed stools are softer with sweetish odor", "formula-fed stools are more formed and darker"], ["meconium should stay black for months", "diarrhea is reassuring because it empties the bowel"], "Elimination patterns reveal hydration and feeding tolerance."),
+          c("Home safety", "Parents should never leave the newborn unattended on high surfaces or near water, avoid plastic and pillows in cribs, recognize abnormal color, and use car seats properly.", ["movement skills develop quickly", "skin color can signal abnormality"], ["soft bedding makes sleep safer", "newborns cannot move enough to fall"], "Home teaching is prevention: falls, suffocation, drowning, and unsafe sleep are avoidable risks.")
+        ]
+      },
+      15: {
+        title: "Chapter 15: Newborn Nutrition",
+        concepts: [
+          c("Newborn fluid and nutrition", "Newborns need breast milk or infant formula for balanced fluid, carbohydrate, protein, and fat; infants under 6 months are at risk for hyponatremia if given water.", ["feeding changes from passive fetal nutrition to active intake at birth", "water can make infants feel full and reduce feeding"], ["water is the best supplement for thirst", "cow's milk is preferred under 12 months"], "The safest answer avoids water supplementation unless specifically ordered."),
+          c("Feeding method selection", "Suitable nourishment for a healthy term newborn is breast milk or commercial formula; families may breastfeed exclusively, use expressed milk, supplement, or formula-feed.", ["culture, age, education, socioeconomic status, support, past experience, and return to work can influence choice", "nurses support informed decisions without guilt"], ["nurses should choose the method for the parent", "mixed feeding is never discussed"], "Supportive education respects autonomy and improves adherence."),
+          c("Breastfeeding recommendations", "Breastfeeding is recommended because it is nutritionally superior; AAP recommends exclusive breastfeeding to 6 months and continuation to at least 12 months.", ["Healthy People 2030 aims to increase breastfeeding", "successful exclusive breastfeeding needs support"], ["formula is nutritionally superior for all newborns", "breastfeeding should stop at 3 months"], "Recommendation does not mean coercion; education and support still matter."),
+          c("Maternal breastfeeding benefits", "Breastfeeding supports faster uterine involution, less postpartum bleeding, faster weight loss, and lower long-term risks of coronary artery disease, breast and ovarian cancers, and hypertension.", ["uterine contractions may increase lochia during letdown", "benefits include short- and long-term effects"], ["breastfeeding increases postpartum bleeding", "breastfeeding has no maternal effect"], "Maternal benefits are part of balanced feeding education."),
+          c("Newborn breastfeeding benefits", "Breast milk supports growth and development, provides immunologic properties, and is associated with lower otitis media, diarrhea, lower respiratory infections, and possible protection against SIDS, insulin-dependent diabetes, and allergic disease.", ["breast milk contains immune-supporting substances", "fewer illnesses can reduce health care costs"], ["breast milk lacks immunologic properties", "formula always digests more easily"], "Immune protection is a key difference from formula."),
+          c("Family and society benefits", "Breastfeeding is economical, available without preparation or cleanup, easier away from home, and can reduce health care costs through fewer infant illnesses.", ["pumps allow expressed milk for later feeding", "less equipment is needed when away"], ["breastfeeding requires sterilizing bottles each feed", "it is always more expensive than formula"], "These benefits can address practical barriers without pressuring the family."),
+          c("Maternal contraindications", "Maternal contraindications to breastfeeding include illegal drug use, active untreated tuberculosis, active HIV, chemotherapy treatment, and herpetic lesions on the breast.", ["some conditions may be temporary if treated", "lesions on the breast create direct exposure risk"], ["mastitis automatically prohibits breastfeeding", "returning to work is a medical contraindication"], "Contraindications are about safety, not convenience or discomfort."),
+          c("Newborn contraindications", "Newborn contraindications include galactosemia, phenylketonuria, being too premature to suckle, or inability of the mother to produce breast milk.", ["special formulas may be needed for metabolic disorders", "prematurity can affect suckling ability"], ["jaundice alone means no breastfeeding", "rooting reflex prohibits breastfeeding"], "The newborn's metabolism and feeding ability determine whether breast milk is safe or feasible."),
+          c("Misperceptions and barriers", "Common perceived barriers include excluding other family from feeding, return to work or school, discomfort, sexual concerns, and fear the baby will be too clingy.", ["education should be nonjudgmental", "support systems affect success"], ["the nurse should dismiss these concerns", "barriers mean breastfeeding cannot succeed"], "Acknowledging concerns builds trust and opens realistic problem solving."),
+          c("Newborn features for breastfeeding", "Newborn facial anatomy, cheek fat pads, rooting, and sucking reflexes support breastfeeding; rooting is a feeding cue.", ["the newborn turns toward cheek stimulation", "sucking begins when the nipple is in the mouth"], ["rooting means respiratory distress", "cheek fat pads interfere with latch"], "Feeding cues help caregivers begin feeding before the newborn is too upset."),
+          c("Supply and demand lactation", "Milk production increases when the breast is emptied and replaces only what is removed; nursing often and long enough supports supply.", ["pumping should allow time to drain the breasts", "milk release promotes more production"], ["skipping feedings increases supply", "water supplements improve milk production"], "Removing milk is the signal to make more milk."),
+          c("Sensory stimulation and letdown", "Holding, touching skin, seeing, hearing, and smelling the baby can stimulate letdown, which results in milk flow.", ["baby's scent can stimulate the mother", "letdown may be seen as leaking from the opposite breast"], ["letdown means milk supply has ended", "sensory stimulation blocks lactation"], "Letdown is a physiologic response that supports milk transfer."),
+          c("Colostrum", "Colostrum is thick yellow-gold early milk, higher in antibodies and protein and lower in fat, supplying about 2 to 20 mL per feeding; mature milk appears around days 3 to 5.", ["small volumes can still be appropriate", "it is immunologically valuable"], ["colostrum is waste milk", "colostrum should be discarded until white milk appears"], "Small early amounts are normal and concentrated."),
+          c("Foremilk and hindmilk", "Foremilk is the first watery, thin, sometimes bluish milk; hindmilk follows with higher caloric content and helps satisfy the infant between feeds.", ["adequate time at the breast supports hindmilk intake", "hindmilk contributes satiety"], ["foremilk is unsafe", "hindmilk appears only after 6 months"], "Ending feeds too early can limit higher-calorie hindmilk."),
+          c("Maternal nutrition during lactation", "A breastfeeding woman generally needs 300 to 500 kcal/day above prepregnancy needs, plenty of fluids, and a balanced diet; multivitamins support the mother rather than making milk automatically more nutritious.", ["poor fluid and diet can affect amount and quality", "needs vary by age, health, and activity"], ["extra vitamins replace food and fluids", "lactation requires no additional calories"], "Maternal intake protects supply and maternal health."),
+          c("Breastfeeding timing", "Begin breastfeeding in the delivery room when possible and feed on demand at least every 1.5 to 3 hours; avoid water or glucose solutions because they reduce feeding time and milk supply.", ["wake sleepy newborns for feeds when needed", "comfortable maternal positioning helps"], ["scheduled water feeds increase supply", "first breastfeeding should wait until discharge"], "Early and frequent milk removal supports intake and supply."),
+          c("Positioning for breastfeeding", "Cradle hold uses side-lying tummy-to-tummy alignment; football hold can help after surgery, with large breasts, or with twins; side-lying has mother and newborn facing each other.", ["alignment helps latch", "position should fit maternal condition"], ["newborn should lie supine with head turned only", "football hold is unsafe after surgery"], "Good positioning protects latch and maternal comfort."),
+          c("Latch", "Effective latch requires a wide-open mouth, tongue down, and the entire nipple plus part of the areola in the mouth; nipple-only latch fails to compress milk ducts well.", ["poor latch can cause sore nipples", "audible swallowing supports effective feeding"], ["nipple-only latch is best for small newborns", "pain is expected and ignored"], "Latch determines milk transfer and nipple comfort."),
+          c("Effective breastfeeding signs", "Effective feeding includes rhythmic jaw gliding, audible swallowing, resistance to being pulled off, letdown signs, and newborn satiety after feeds.", ["increased lochia or uterine contractions can occur", "leaking from the opposite breast reflects letdown"], ["silent jaw fluttering always means milk transfer", "falling asleep before latching proves adequate intake"], "Look for coordinated suck-swallow and satiety, not just time at breast."),
+          c("Ending breastfeeding", "A feeding usually lasts about 10 to 20 minutes per breast; break suction with a finger, let the nipple dry, and burp the infant.", ["breaking suction prevents nipple trauma", "burping follows feeds"], ["pulling the newborn off quickly protects nipples", "feeding should last exactly 2 minutes total"], "Ending safely matters for nipple integrity and infant comfort."),
+          c("Adequate intake signs", "By the end of the third day, at least 6 wet diapers and 3 bowel movements are expected; weight loss should be no more than 10% and birth weight returns by 7 to 14 days.", ["satiety and drowsiness after feeds are reassuring", "small milk in mouth after feeding can be normal"], ["one wet diaper by day 3 is ideal", "15% weight loss is expected"], "Diapers and weight trends are more objective than parent perception alone."),
+          c("Sore nipples", "Sore nipples often come from improper latch; lanolin ointment or breast milk can help relieve soreness and dryness.", ["observe latch before assuming low supply", "break suction with a finger"], ["stop all breastfeeding permanently", "scrub nipples before every feed"], "Correcting latch treats the source rather than only the symptom."),
+          c("Engorgement", "Engorgement is usually temporary and improves with more frequent breastfeeding or emptying, ice packs, and pain relievers.", ["continued milk removal helps", "comfort measures can reduce swelling"], ["do not remove milk if breastfeeding", "tight bras are first-line treatment while breastfeeding"], "Milk stasis worsens engorgement, so emptying is key."),
+          c("Plugged duct", "A plugged duct may feel like a sore, reddened, hard lump; teach continued nursing and avoiding constricting clothing or bras.", ["milk flow helps clear the duct", "localized tenderness can occur"], ["stop feeding on the affected breast", "wear the tightest bra available"], "Continuing milk removal helps resolve blockage."),
+          c("Mastitis", "Mastitis causes flu-like fatigue, low-grade fever, and unilateral or bilateral breast soreness; report immediately and treat with antibiotics, analgesics, bed rest, and fluids. Breastfeeding can usually continue unless medications are contraindicated.", ["infection of breast tissue is involved", "symptoms are more systemic than a plugged duct"], ["mastitis is treated by stopping fluids", "antibiotics always mean discard all milk"], "Mastitis needs prompt treatment, but feeding often continues."),
+          c("Poor feeding signs", "Signs the newborn is not feeding well include dry mouth, too few wet diapers, difficulty rousing for feeds, too few feedings, and difficulty latching or sucking.", ["intake concerns should be reported", "hydration signs matter"], ["long sleep through every feed proves success", "dry mouth is expected with breastfeeding"], "Poor intake can become dehydration and weight loss quickly."),
+          c("Growth spurts", "During growth spurts infants may nurse longer and more frequently for a few days, which increases milk supply.", ["frequent nursing can be normal temporarily", "support resources include lactation consultants and groups"], ["growth spurts mean milk is useless", "formula is always required for a few days"], "The response is reassurance and support unless intake signs are poor."),
+          c("Supplements and solids", "Exclusive breastfeeding provides all fluid needs; do not give water, glucose solutions, juice, or solids including rice cereal before 6 months unless directed.", ["supplements can reduce feeding and milk supply", "water can cause hyponatremia"], ["rice cereal helps newborn sleep safely", "juice prevents dehydration in newborns"], "Supplements can create both electrolyte and supply problems."),
+          c("Breastfeeding amenorrhea", "Menstruation may return 6 to 10 weeks after delivery, and ovulation can occur without a period, so pregnancy can occur.", ["amenorrhea is not guaranteed contraception", "contraception teaching is needed"], ["no period means no ovulation", "breastfeeding prevents pregnancy for 12 months"], "Absence of menses is not reliable protection."),
+          c("Contraception while breastfeeding", "Nonhormonal contraception is first choice while breastfeeding; estrogen-containing contraceptives may decrease milk supply, while progestin-only pills may be considered.", ["temporary options include condoms, diaphragm, spermicide, abstinence", "permanent options include tubal ligation and vasectomy"], ["combined estrogen methods are first choice", "contraception is unnecessary until weaning"], "Protecting milk supply is a key contraceptive consideration."),
+          c("Pumping and storage", "Before pumping, wash hands and use clean equipment; support letdown with massage or warm packs; pump until flow stops, usually 15 to 20 minutes; refrigerate, freeze, or use immediately in hard plastic bottles or milk bags, avoiding glass.", ["bilateral breast massage may help", "storage method affects safety"], ["pump for exactly 2 minutes", "glass containers are preferred"], "Clean technique and correct storage preserve milk safety."),
+          c("Formula feeding overview", "Infants under 12 months should not receive cow's milk; commercial infant formula may be milk-based, soy-based, or hypoallergenic.", ["formula may be needed for adoption or contraindications", "special formulas should be ordered by the provider"], ["animal milk is equivalent to infant formula", "alternative formulas are parent-selected without orders"], "Formula choice should match infant needs and provider orders."),
+          c("Formula disadvantages", "Formula lacks breast milk's immunologic properties, can be harder to digest, is associated with more illness such as otitis media and allergies, costs more, and requires storage, mixing, and cleaning.", ["these are education points, not guilt tools", "families still need support if formula-feeding"], ["formula is always easier to digest", "formula has the same antibodies as breast milk"], "Balanced teaching should be honest and nonjudgmental."),
+          c("Formula composition", "Milk-based formula is derived from cow's milk with carbohydrate sources such as lactose or corn syrup solids and whey-casein protein blend; term formula is about 20 cal/oz and preterm formula about 22 to 24 cal/oz.", ["iron may be high or low depending on formula", "special-needs formulas vary by condition"], ["term formula is 40 cal/oz", "preterm infants always use cow's milk"], "Caloric density and formula type are not interchangeable."),
+          c("Formula-feeding technique", "Confirm the provider's order, formula label, and newborn ID bands; never prop the bottle; gently shake ready-to-feed formula; start with 1 to 2 oz and burp every 0.5 oz.", ["positioning affects choking risk", "observe for proper responses"], ["propping helps newborn independence", "burping waits until the full bottle is finished"], "Bottle-feeding still requires active safety monitoring."),
+          c("Formula tolerance", "Monitor feeding ability, amount, tolerance, parent comfort, bowel changes, and report poor sucking, trouble swallowing or breathing, and formula intolerance.", ["stools transition from meconium to pasty yellow", "emesis and diarrhea can quickly cause dehydration"], ["trouble breathing during feeding is normal", "diarrhea means formula is cleansing the bowel"], "Breathing or swallowing trouble during feeding is a priority."),
+          c("Formula preparation", "Prepare formula exactly as directed: too little water concentrates formula and calories, too much water dilutes formula and can cause malnutrition; prepare only 24 hours worth, refrigerate, warm properly, discard leftovers, and clean equipment.", ["directions prevent injury", "leftover formula should not be reused"], ["extra water prevents constipation safely", "concentrated formula helps weight gain"], "Incorrect mixing can harm hydration and nutrition."),
+          c("Formula-fed maternal breast care", "If not breastfeeding, milk production is still normal after birth; help engorgement by not expressing milk and wearing a tight bra.", ["breast care differs from breastfeeding engorgement", "comfort and suppression are goals"], ["frequent pumping is recommended to dry milk", "loose bras stimulate milk suppression"], "For formula-feeding parents, expressing milk can prolong production."),
+          c("Formula-fed infant problems", "Common problems include not wanting to eat, formula intolerance, emesis, diarrhea with dehydration risk, and dental caries.", ["report signs of difficulty", "monitor hydration"], ["dental caries risk is unrelated to feeding", "emesis and diarrhea are harmless in newborns"], "Formula feeding still requires close intake and tolerance assessment.")
+        ]
+      }
+    };
+
+    function c(topic, core, correct, wrong, priority) {
+      return { topic, core, correct, wrong, priority };
+    }
+
+    const stems = {
+      scenario: [
+        "A nurse is assessing a newborn and notes a finding related to {topic}. Which interpretation is most accurate?",
+        "A parent asks about {topic} after hearing two similar explanations. Which response best reflects the chapter content?",
+        "During routine newborn care, which finding or teaching point best matches {topic}?",
+        "A newborn presents with several subtle findings. Which choice best applies the concept of {topic}?"
+      ],
+      sata: [
+        "Which statements about {topic} are accurate? Select all that apply.",
+        "The nurse is reinforcing teaching about {topic}. Which points should be included? Select all that apply.",
+        "Which findings or actions correctly connect to {topic}? Select all that apply.",
+        "A student nurse reviews {topic}. Which notes are correct? Select all that apply."
+      ],
+      priority: [
+        "A nurse is reviewing a situation involving {topic}. Which nursing judgment has priority?",
+        "Which response deserves priority when the nurse recognizes concern related to {topic}?",
+        "A parent reports a concern connected with {topic}. Which nursing judgment should guide the response?",
+        "The nurse is sorting expected findings from reportable ones for {topic}. Which judgment is most important?"
+      ]
+    };
+
+    function makeQuestionsForChapter(chapterNumber) {
+      const chapter = chapters[chapterNumber];
+      const questions = [];
+      const plan = [
+        ["scenario", 34],
+        ["sata", 33],
+        ["priority", 33]
+      ];
+
+      plan.forEach(([type, count]) => {
+        for (let i = 0; i < count; i++) {
+          const concept = chapter.concepts[(i * 7 + (type === "sata" ? 2 : type === "priority" ? 4 : 0)) % chapter.concepts.length];
+          questions.push(buildQuestion(chapterNumber, chapter, concept, type, i));
+        }
+      });
+      return questions;
+    }
+
+    function buildQuestion(chapterNumber, chapter, concept, type, offset) {
+      const stem = stems[type][offset % stems[type].length].replace("{topic}", concept.topic.toLowerCase());
+      const near = nearbyConcepts(chapter, concept, offset);
+      const base = {
+        id: `${chapterNumber}-${type}-${offset + 1}`,
+        chapterNumber,
+        chapterTitle: chapter.title,
+        type,
+        topic: concept.topic,
+        stem,
+        rationale: concept.core
+      };
+
+      if (type === "scenario") {
+        const correct = addClinicalWeight(concept.core, concept.correct[0]);
+        const options = shuffle([
+          opt(correct, true),
+          opt(nearMiss(concept, near[0], "interpretation"), false),
+          opt(nearMiss(concept, near[1], "assessment"), false),
+          opt(nearMiss(concept, near[2], "teaching"), false)
+        ], offset + chapterNumber);
+        return { ...base, mode: "single", options, rationale: `${concept.core} The related but less complete option is tempting, but it does not answer the clinical interpretation as directly.` };
+      }
+
+      if (type === "sata") {
+        const options = shuffle([
+          opt(addClinicalWeight(concept.core, concept.correct[0]), true),
+          opt(sataTrue(concept.correct[0], concept.topic), true),
+          opt(sataTrue(concept.correct[1], concept.topic), true),
+          opt(sataDistractor(concept, near[0]), false),
+          opt(sataDistractor(concept, near[1]), false)
+        ], offset + chapterNumber * 3);
+        return { ...base, mode: "multi", options, rationale: `${concept.core} The correct selections belong together clinically; the incorrect choices use related newborn terms but connect them to the wrong assessment, timing, or intervention.` };
+      }
+
+      const options = shuffle([
+        opt(addClinicalWeight(concept.priority, concept.core), true),
+        opt(priorityNearMiss(concept, near[0], "first"), false),
+        opt(priorityNearMiss(concept, near[1], "next"), false),
+        opt(priorityNearMiss(concept, near[2], "also"), false)
+      ], offset + chapterNumber * 5);
+      return { ...base, mode: "single", options, rationale: `${concept.priority} Priority questions favor airway, breathing, circulation, thermoregulation, glucose stability, infection risk, bleeding risk, and reportable abnormal findings before routine teaching or documentation.` };
+    }
+
+    function opt(text, correct) {
+      return { text, correct };
+    }
+
+    function nearbyConcepts(chapter, concept, offset) {
+      const group = conceptGroup(concept);
+      const sameGroup = chapter.concepts.filter(item => item.topic !== concept.topic && conceptGroup(item) === group);
+      const broadGroup = chapter.concepts.filter(item => item.topic !== concept.topic && broadConceptGroup(item) === broadConceptGroup(concept));
+      const fallback = chapter.concepts.filter(item => item.topic !== concept.topic);
+      const pool = uniqueConcepts([...sameGroup, ...broadGroup, ...fallback]);
+      return [0, 1, 2].map(step => pool[step % pool.length]);
+    }
+
+    function uniqueConcepts(items) {
+      const seen = new Set();
+      return items.filter(item => {
+        if (seen.has(item.topic)) return false;
+        seen.add(item.topic);
+        return true;
+      });
+    }
+
+    function conceptGroup(concept) {
+      const text = `${concept.topic} ${concept.core}`.toLowerCase();
+      if (/respir|surfactant|airway|suction|central cyanosis|aspiration|breath|grunting|flaring/.test(text)) return "respiratory";
+      if (/cardio|heart|pulse|murmur|perfusion|femoral|brachial|ductus|foramen/.test(text)) return "cardiac";
+      if (/thermo|temperature|cold|heat|warm|bath|draft|brown fat|hypotherm|hypertherm/.test(text)) return "temperature";
+      if (/glucose|hypogly|metabolic|feeding tolerance/.test(text)) return "glucose";
+      if (/jaundice|bilirubin|hepatic|kernicterus|vitamin k|hemorrhage|bleeding|clotting/.test(text)) return "hepatic-bleeding";
+      if (/skin|vernix|lanugo|milia|acrocyanosis|mottling|port wine|bath|talcum|cord/.test(text)) return "skin-cord";
+      if (/head|fontanel|caput|cephalo|eye|nose|mouth|ear|hearing|red reflex|thrush|palate/.test(text)) return "head-sensory";
+      if (/genitourinary|urine|void|circumcision|penis|hypospadias|epispadias|cryptorchid|hydrocele|hymen|smegma/.test(text)) return "genitourinary";
+      if (/extrem|hip|ortolani|barlow|spine|back|anus|meconium|clubfoot|syndactyly/.test(text)) return "musculoskeletal";
+      if (/neuro|reflex|moro|babinski|rooting|suck|cry|behavior|sleep|quiet alert|pain|trust|kangaroo|swaddling/.test(text)) return "neuro-behavior";
+      if (/infection|sepsis|ophthalmia|handwashing|gbS|group b|immunization|hepatitis|screening/.test(text)) return "infection-screening";
+      if (/identification|abduction|safety|sids|car seat|unattended|plastic|pillow/.test(text)) return "safety";
+      if (/breast|lactation|colostrum|foremilk|hindmilk|latch|nipple|engorgement|mastitis|plugged|milk|letdown|amenorrhea|contraception|pumping/.test(text)) return "breastfeeding";
+      if (/formula|cow's milk|bottle|mix|cal\/oz|soy|hypoallergenic|dental caries/.test(text)) return "formula";
+      if (/nutrition|water|hyponatremia|feeding method|supplement|solid|rice cereal/.test(text)) return "nutrition";
+      return "general";
+    }
+
+    function broadConceptGroup(concept) {
+      const group = conceptGroup(concept);
+      if (["respiratory", "cardiac", "temperature", "glucose", "hepatic-bleeding"].includes(group)) return "transition-stability";
+      if (["skin-cord", "head-sensory", "genitourinary", "musculoskeletal"].includes(group)) return "physical-assessment";
+      if (["neuro-behavior", "safety", "infection-screening"].includes(group)) return "teaching-safety";
+      if (["breastfeeding", "formula", "nutrition"].includes(group)) return "feeding";
+      return group;
+    }
+
+    function addClinicalWeight(main, support) {
+      return `${stripPeriod(main)}. The nurse would pair this with the related point that ${lowerFirst(stripPeriod(support))}.`;
+    }
+
+    function nearMiss(concept, other, angle) {
+      const lead = {
+        interpretation: "The finding may be interpreted through the idea that",
+        assessment: "The assessment may be guided by the point that",
+        teaching: "The teaching may focus on the idea that"
+      }[angle];
+      return `${lead} ${lowerFirst(other.core)} The nurse would use this distinction when deciding whether the finding is expected, reportable, or requires teaching.`;
+    }
+
+    function sataTrue(text, topic) {
+      return `${text}. The nurse would use this point when deciding whether to provide routine care, focused reassessment, teaching, or reporting.`;
+    }
+
+    function sataDistractor(concept, other) {
+      return `${other.core} The nurse may weigh this during assessment, teaching, or reporting in closely related newborn care.`;
+    }
+
+    function priorityNearMiss(concept, other, timing) {
+      return `${stripPeriod(other.priority)}. This judgment keeps the nurse focused on immediate newborn stability, safety, teaching, or reportable assessment data.`;
+    }
+
+    function lowerFirst(text) {
+      return String(text).charAt(0).toLowerCase() + String(text).slice(1);
+    }
+
+    function stripPeriod(text) {
+      return String(text).replace(/[.]+$/g, "");
+    }
+
+    function shuffle(items, seed) {
+      const arr = [...items];
+      let value = seed * 9301 + 49297;
+      for (let i = arr.length - 1; i > 0; i--) {
+        value = (value * 233280 + 49297) % 99991;
+        const j = value % (i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    const quiz = [13, 14, 15].flatMap(makeQuestionsForChapter);
+    const state = {
+      index: Number(localStorage.getItem("newbornQuizIndex") || 0),
+      score: Number(localStorage.getItem("newbornQuizScore") || 0),
+      answered: JSON.parse(localStorage.getItem("newbornQuizAnswered") || "[]"),
+      locked: false,
+      selected: new Set()
+    };
+
+    const quizPanel = document.getElementById("quizPanel");
+    const scoreline = document.getElementById("scoreline");
+    const progressFill = document.getElementById("progressFill");
+    const chapterList = document.getElementById("chapterList");
+    const correctStat = document.getElementById("correctStat");
+    const missedStat = document.getElementById("missedStat");
+    const remainingStat = document.getElementById("remainingStat");
+    const percentStat = document.getElementById("percentStat");
+    const resetButton = document.getElementById("resetButton");
+
+    resetButton.addEventListener("click", resetQuiz);
+
+    function save() {
+      localStorage.setItem("newbornQuizIndex", state.index);
+      localStorage.setItem("newbornQuizScore", state.score);
+      localStorage.setItem("newbornQuizAnswered", JSON.stringify(state.answered));
+    }
+
+    function render() {
+      state.locked = false;
+      state.selected = new Set();
+      updateStats();
+
+      if (state.index >= quiz.length) {
+        renderFinish();
+        return;
+      }
+
+      const q = quiz[state.index];
+      const typeLabel = q.type === "sata" ? "SATA" : q.type === "priority" ? "Priority" : "Scenario";
+      quizPanel.innerHTML = `
+        <div class="eyebrow">
+          <span class="pill">Question ${state.index + 1} of ${quiz.length}</span>
+          <span class="pill">Chapter ${q.chapterNumber}</span>
+          <span class="pill" data-type="${q.type}">${typeLabel}</span>
+        </div>
+        <p class="question">${escapeHtml(q.stem)}</p>
+        ${q.mode === "multi" ? '<p class="hint">Select every answer that applies, then submit.</p>' : ''}
+        <div class="answers" id="answers"></div>
+        <div class="actions" id="actions"></div>
+      `;
+
+      const answers = document.getElementById("answers");
+      q.options.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer";
+        button.innerHTML = `<span class="marker">${String.fromCharCode(65 + index)}</span><span>${escapeHtml(answer.text)}</span>`;
+        button.addEventListener("click", () => handleAnswer(index));
+        answers.appendChild(button);
+      });
+
+      if (q.mode === "multi") {
+        const actions = document.getElementById("actions");
+        actions.innerHTML = '<button class="primary" type="button" id="submitSata">Submit Answer</button>';
+        document.getElementById("submitSata").addEventListener("click", submitMulti);
+      }
+    }
+
+    function handleAnswer(index) {
+      const q = quiz[state.index];
+      if (state.locked) return;
+
+      if (q.mode === "multi") {
+        const buttons = [...document.querySelectorAll(".answer")];
+        if (state.selected.has(index)) {
+          state.selected.delete(index);
+          buttons[index].classList.remove("selected");
+        } else {
+          state.selected.add(index);
+          buttons[index].classList.add("selected");
+        }
+        return;
+      }
+
+      finishQuestion(new Set([index]));
+    }
+
+    function submitMulti() {
+      if (state.locked || state.selected.size === 0) return;
+      finishQuestion(state.selected);
+    }
+
+    function finishQuestion(selected) {
+      const q = quiz[state.index];
+      state.locked = true;
+      const buttons = [...document.querySelectorAll(".answer")];
+      const correctIndexes = q.options.map((o, i) => o.correct ? i : -1).filter(i => i >= 0);
+      const isCorrect = sameSet(selected, new Set(correctIndexes));
+
+      buttons.forEach((button, index) => {
+        button.disabled = true;
+        if (q.options[index].correct) button.classList.add("correct");
+        if (selected.has(index) && !q.options[index].correct) button.classList.add("incorrect");
+      });
+
+      if (isCorrect) state.score += 1;
+      state.answered.push({ id: q.id, correct: isCorrect, chapter: q.chapterNumber, type: q.type });
+      save();
+      showFeedback(isCorrect, q, correctIndexes);
+      updateStats();
+    }
+
+    function showFeedback(isCorrect, q, correctIndexes) {
+      const letters = correctIndexes.map(i => String.fromCharCode(65 + i)).join(", ");
+      const feedback = document.createElement("div");
+      feedback.className = `feedback ${isCorrect ? "correct-note" : "wrong"}`;
+      feedback.innerHTML = `
+        <h2>${isCorrect ? "Correct" : "Incorrect"} | Answer ${letters}</h2>
+        <p>${escapeHtml(q.rationale)}</p>
+      `;
+      quizPanel.appendChild(feedback);
+
+      const actions = document.getElementById("actions");
+      actions.innerHTML = '<button class="primary" type="button" id="nextButton">Next Question</button>';
+      document.getElementById("nextButton").addEventListener("click", () => {
+        state.index += 1;
+        save();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    function updateStats() {
+      const answeredCount = state.answered.length;
+      const score = state.score;
+      const missed = answeredCount - score;
+      const percent = answeredCount ? Math.round((score / answeredCount) * 100) : 0;
+      const current = Math.min(state.index + 1, quiz.length);
+      scoreline.textContent = `Question ${current} of ${quiz.length} | Score ${score}/${answeredCount}`;
+      progressFill.style.width = `${Math.min(100, (answeredCount / quiz.length) * 100)}%`;
+      correctStat.textContent = score;
+      missedStat.textContent = missed;
+      remainingStat.textContent = Math.max(0, quiz.length - answeredCount);
+      percentStat.textContent = `${percent}%`;
+      renderChapterMeters();
+    }
+
+    function renderChapterMeters() {
+      chapterList.innerHTML = "";
+      [13, 14, 15].forEach(chapterNumber => {
+        const total = quiz.filter(q => q.chapterNumber === chapterNumber).length;
+        const done = state.answered.filter(a => a.chapter === chapterNumber).length;
+        const right = state.answered.filter(a => a.chapter === chapterNumber && a.correct).length;
+        const wrap = document.createElement("div");
+        wrap.className = "chapter-meter";
+        wrap.innerHTML = `
+          <span>Chapter ${chapterNumber}: ${done}/${total} answered | ${right} correct</span>
+          <div class="mini"><span style="width:${(done / total) * 100}%"></span></div>
+        `;
+        chapterList.appendChild(wrap);
+      });
+    }
+
+    function renderFinish() {
+      const percent = Math.round((state.score / quiz.length) * 100);
+      quizPanel.innerHTML = `
+        <div class="finish">
+          <h2>Test Complete</h2>
+          <p>You scored <strong>${state.score} out of ${quiz.length}</strong> (${percent}%).</p>
+          <p>Use the reset button whenever you want a fresh run.</p>
+        </div>
+      `;
+    }
+
+    function resetQuiz() {
+      state.index = 0;
+      state.score = 0;
+      state.answered = [];
+      state.locked = false;
+      state.selected = new Set();
+      localStorage.removeItem("newbornQuizIndex");
+      localStorage.removeItem("newbornQuizScore");
+      localStorage.removeItem("newbornQuizAnswered");
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function sameSet(a, b) {
+      if (a.size !== b.size) return false;
+      for (const value of a) if (!b.has(value)) return false;
+      return true;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    render();
+  </script>
+</body>
+</html>
